@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>C语言期末刷题 · 7 套真题卷</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --text:#1c2434; --sub:#6b7689;
+  --line:#e3e8f0; --brand:#4f7cff; --brand-soft:#eaf0ff;
+  --ok:#16a34a; --ok-soft:#e8f7ee; --shadow:0 4px 18px rgba(30,50,90,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#11151c;--card:#1a2029;--text:#e8edf5;--sub:#93a0b4;--line:#2a3342;--brand:#6c93ff;--brand-soft:#1e2a47;--ok:#3ecf74;--ok-soft:#173223;--shadow:0 4px 18px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;}
+.wrap{max-width:760px;margin:0 auto;padding:26px 16px 40px;}
+.hero h1{font-size:24px;font-weight:900;margin:0 0 6px;letter-spacing:.3px;}
+.hero p{font-size:13.5px;color:var(--sub);margin:0 0 4px;}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px;}
+.pill{font-size:12px;font-weight:650;color:var(--brand);background:var(--brand-soft);border-radius:99px;padding:3px 11px;}
+.grid{display:flex;flex-direction:column;gap:12px;}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px 16px 14px;transition:transform .12s,border-color .12s;}
+.card:active{transform:scale(.99);}
+.card:hover{border-color:var(--brand);}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.ctitle{font-size:17px;font-weight:800;}
+.cbadge{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:99px;padding:2px 10px;white-space:nowrap;}
+.cdesc{font-size:12.5px;color:var(--sub);margin-top:6px;}
+.cmeta{font-size:11.5px;color:var(--sub);margin-top:8px;opacity:.9;}
+.card.new .cbadge{color:var(--ok);background:var(--ok-soft);}
+.how{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:13px;color:var(--sub);line-height:1.85;}
+.how b{color:var(--text);}
+.foot{text-align:center;font-size:11.5px;color:var(--sub);opacity:.8;margin-top:22px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>C语言期末刷题 · 7 套真题卷</h1>
+    <p>全部来自课程题库原题，每套 37 题，做完自动批改、自动出总分。</p>
+    <div class="pills">
+      <span class="pill">选择 15 题</span>
+      <span class="pill">填空 10 题</span>
+      <span class="pill">程序填空 4 题</span>
+      <span class="pill">程序改错 4 题</span>
+      <span class="pill">程序设计 4 题</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <a class="card" href="./cquiz1.html">
+      <div class="crow"><span class="ctitle">C语言刷题（1）</span><span class="cbadge">题库原题 · 第一套</span></div>
+      <div class="cdesc">第一套完整试卷：37 题，覆盖 2～11 章，含解析。</div>
+      <div class="cmeta">选择 15 · 填空 10 · 程序填空 4 · 程序改错 4 · 程序设计 4</div>
+    </a>
+    <a class="card" href="./cquiz2.html">
+      <div class="crow"><span class="ctitle">C语言刷题（2）</span><span class="cbadge">题库原题 · 第二套</span></div>
+      <div class="cdesc">第二套完整试卷：37 题，题型、分值与第一套一致。</div>
+      <div class="cmeta">选择 15 · 填空 10 · 程序填空 4 · 程序改错 4 · 程序设计 4</div>
+    </a>
+    <a class="card" href="./cquiz3.html">
+      <div class="crow"><span class="ctitle">C语言刷题（3）</span><span class="cbadge">题库原题 · 第三套</span></div>
+      <div class="cdesc">第三套完整试卷：37 题，新增进制转换、杨辉三角、文件改错等。</div>
+      <div class="cmeta">选择 15 · 填空 10 · 程序填空 4 · 程序改错 4 · 程序设计 4</div>
+    </a>
+    <a class="card new" href="./cquiz4.html">
+      <div class="crow"><span class="ctitle">C语言刷题（4）</span><span class="cbadge">新 4 题 + 随机 33 题</span></div>
+      <div class="cdesc">程序设计为最新 4 道题库题（分段函数、幂运算、完数、二维数组最大值），其余随机抽题。</div>
+      <div class="cmeta">选择 15 · 填空 10 · 程序填空 4 · 程序改错 4 · 程序设计 4</div>
+    </a>
+    <a class="card new" href="./cquiz5.html">
+      <div class="crow"><span class="ctitle">C语言刷题（5）</span><span class="cbadge">全随机组卷</span></div>
+      <div class="cdesc">37 题全部从题库随机抽取，已去重，与第四套不重复。</div>
+      <div class="cmeta">选择 15 · 填空 10 · 程序填空 4 · 程序改错 4 · 程序设计 4</div>
+    </a>
+    <a class="card new" href="./cquiz6.html">
+      <div class="crow"><span class="ctitle">C语言刷题（6）</span><span class="cbadge">新卷 · 30 题</span></div>
+      <div class="cdesc">最新平台机考题：选择 15 + 填空 10 + 程序改错 1 + 程序设计 4，含分段函数、字符串连接、数组存倍数等。</div>
+      <div class="cmeta">选择 15 · 填空 10 · 程序改错 1 · 程序设计 4</div>
+    </a>
+    <a class="card new" href="./cquiz7.html">
+      <div class="crow"><span class="ctitle">C语言刷题（7）</span><span class="cbadge">最新机考 · 37 题</span></div>
+      <div class="cdesc">最新平台机考题：三数排序、矩阵周边求和、结构体求居中年龄、字符串取数字等，并补齐 37 题标准卷。</div>
+      <div class="cmeta">选择 15 · 填空 10 · 程序填空 4 · 程序改错 4 · 程序设计 4</div>
+    </a>
+  </div>
+
+  <div class="how">
+    <b>怎么用：</b><br>
+    1. 点开任意一套，顶部页签切换题型，点题号可直接跳题；<br>
+    2. 选择 / 填空 / 程序填空：填完点底部「提交批改」自动判分；<br>
+    3. 程序改错 / 程序设计：提交后对照参考答案，点「✓ 我答对了 / ✗ 没答对」自评；<br>
+    4. 五个题型都完成后，自动弹出<b>总成绩单</b>（总分、正确率、用时、错题清单）；<br>
+    5. 成绩单可点「复制成绩单」发给老师或同学，点「重新开始（清零）」可重刷。<br>
+    6. 每道题下方有「查看答案解析」按钮：点一下展开答案与解析，再点收起（不用先提交）。
+  </div>
+
+  <div class="foot">题目顺序：选择 → 填空 → 程序填空 → 程序改错 → 程序设计</div>
+</div>
+<script>
+(function(){
+  var q = location.search || "";
+  if(q.charAt(0) !== "?") return;
+  document.querySelectorAll("a.card").forEach(function(a){
+    var h = a.getAttribute("href");
+    a.setAttribute("href", h + q);
+  });
+})();
+</script>
+</body>
+</html>

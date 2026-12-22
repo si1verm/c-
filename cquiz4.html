@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>C语言刷题（4）</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --text:#1c2434; --sub:#6b7689;
+  --line:#e3e8f0; --brand:#4f7cff; --brand-soft:#eaf0ff;
+  --ok:#16a34a; --ok-soft:#e8f7ee; --bad:#e5484d; --bad-soft:#fdecec;
+  --shadow:0 4px 18px rgba(30,50,90,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#11151c;--card:#1a2029;--text:#e8edf5;--sub:#93a0b4;--line:#2a3342;--brand:#6c93ff;--brand-soft:#1e2a47;--ok:#3ecf74;--ok-soft:#173223;--bad:#ff6b6f;--bad-soft:#3a1d1e;--shadow:0 4px 18px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;}
+body{padding-bottom:96px;}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 0;}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0 8px;}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.title{font-size:17px;font-weight:800;letter-spacing:.2px;}
+.sub{font-size:11.5px;color:var(--sub);margin-top:2px;}
+.badge{font-size:12px;color:var(--brand);background:var(--brand-soft);border-radius:99px;padding:2px 10px;font-weight:600;white-space:nowrap;}
+.tabs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px;}
+.tab{flex:0 0 auto;padding:7px 13px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--sub);font:inherit;font-size:13px;font-weight:650;cursor:pointer;white-space:nowrap;}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff;}
+.prog{font-size:12px;color:var(--sub);}
+.navgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.dot{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+.dot.done{color:var(--brand);border-color:var(--brand);background:var(--brand-soft);}
+.dot.cur{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 0 0 3px rgba(79,124,255,.22);}
+.dot.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);}
+.dot.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad);}
+.dot.cur.ok,.dot.cur.bad{outline:3px solid rgba(79,124,255,.35);}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px 16px 16px;margin-top:10px;}
+.qmeta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);margin-bottom:8px;flex-wrap:wrap;}
+.qno{font-weight:800;color:var(--brand);background:var(--brand-soft);border-radius:8px;padding:1px 9px;font-size:13px;}
+.stem{font-size:16px;font-weight:650;margin:0 0 12px;white-space:pre-wrap;word-break:break-word;}
+.code{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:13px;background:rgba(127,127,127,.12);border-radius:10px;padding:10px 12px;white-space:pre;overflow-x:auto;margin:0 0 14px;line-height:1.55;}
+.opts{display:flex;flex-direction:column;gap:8px;}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:15px;cursor:pointer;transition:.15s;}
+.opt:active{transform:scale(.99);}
+.opt .k{flex:0 0 24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:var(--sub);margin-top:1px;}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft);}
+.opt.sel .k{background:var(--brand);border-color:var(--brand);color:#fff;}
+.opt.right{border-color:var(--ok);background:var(--ok-soft);}
+.opt.right .k{background:var(--ok);border-color:var(--ok);color:#fff;}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft);}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff;}
+
+.blanks{display:flex;flex-direction:column;gap:10px;margin-top:4px;}
+.blank-row{border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--card);}
+.blank-row .lb{font-size:12.5px;color:var(--sub);font-weight:650;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;}
+.blank-row input{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:14.5px;outline:none;}
+.blank-row input:focus{border-color:var(--brand);}
+.blank-row.ok{border-color:var(--ok);background:var(--ok-soft);}
+.blank-row.bad{border-color:var(--bad);background:var(--bad-soft);}
+.blank-row .judge{font-size:12.5px;font-weight:700;margin-top:6px;display:none;}
+.blank-row.ok .judge{display:block;color:var(--ok);}
+.blank-row.bad .judge{display:block;color:var(--bad);}
+.blank-row .judge .ref{display:block;color:var(--text);font-family:ui-monospace,Consolas,monospace;font-weight:600;margin-top:2px;word-break:break-all;}
+.blank-row .judge .exp{display:block;color:var(--sub);font-weight:400;margin-top:2px;font-family:inherit;}
+
+.fb{margin-top:14px;border-radius:12px;padding:11px 12px;font-size:14px;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:var(--ok-soft);border:1px solid rgba(22,163,74,.35);}
+.fb.bad{background:var(--bad-soft);border:1px solid rgba(229,72,77,.35);}
+.fb b{display:block;margin-bottom:4px;}
+
+.codearea{width:100%;min-height:150px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:13.5px;line-height:1.55;outline:none;resize:vertical;tab-size:4;}
+.codearea:focus{border-color:var(--brand);}
+.refcard{margin-top:14px;border-radius:12px;padding:12px 12px;background:var(--ok-soft);border:1px solid rgba(22,163,74,.35);display:none;}
+.refcard.show{display:block;}
+.refcard h4{margin:0 0 6px;font-size:14px;}
+.refcard pre{margin:0 0 8px;font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:13px;white-space:pre-wrap;word-break:break-word;line-height:1.6;background:rgba(127,127,127,.10);border-radius:8px;padding:8px 10px;}
+.refcard .rexp{font-size:13.5px;color:var(--sub);line-height:1.6;}
+.selfrow{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap;}
+.selfrow .sl{font-size:12.5px;color:var(--sub);}
+.selfbtn{padding:6px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:650;cursor:pointer;}
+.selfbtn.on1{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);}
+.selfbtn.on0{border-color:var(--bad);background:var(--bad-soft);color:var(--bad);}
+
+.actions{display:flex;gap:10px;margin-top:16px;}
+.btn{flex:1;padding:11px 0;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:15px;font-weight:650;cursor:pointer;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;}
+.btn.primary:disabled{background:var(--line);border-color:var(--line);color:var(--sub);}
+.btn.ghost{flex:0 0 auto;padding:11px 14px;}
+
+.subbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradient(to top,var(--bg) 70%,transparent);padding:10px 14px calc(12px + env(safe-area-inset-bottom));}
+.subbar-in{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:8px 8px 8px 14px;}
+.subbar .info{flex:1;font-size:12.5px;color:var(--sub);line-height:1.35;}
+.subbar .info b{color:var(--text);font-size:14px;}
+.subbar button{flex:0 0 auto;padding:10px 18px;border-radius:12px;border:none;background:var(--brand);color:#fff;font:inherit;font-weight:750;font-size:15px;cursor:pointer;}
+.subbar button:disabled{background:var(--line);color:var(--sub);}
+
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:50;display:none;align-items:flex-end;justify-content:center;}
+.mask.show{display:flex;}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:88vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.25);}
+.sheet-hd{padding:16px 18px 12px;background:var(--card);border-bottom:1px solid var(--line);}
+.score{display:flex;align-items:baseline;gap:8px;}
+.score .num{font-size:34px;font-weight:900;color:var(--brand);line-height:1;}
+.score .txt{font-size:13.5px;color:var(--sub);}
+.score .rate{margin-left:auto;font-size:13px;font-weight:700;}
+.breakdown{font-size:12px;color:var(--sub);margin-top:6px;}
+.sheet-bd{overflow-y:auto;padding:14px 16px 8px;-webkit-overflow-scrolling:touch;}
+.wrong-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
+.wrong-item .wt{font-weight:650;font-size:14.5px;margin-bottom:6px;white-space:pre-wrap;}
+.wrong-item .ansline{font-size:13px;margin-bottom:6px;}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:6px;font-weight:700;margin-right:6px;}
+.tag.b{background:var(--bad-soft);color:var(--bad);}
+.tag.g{background:var(--ok-soft);color:var(--ok);}
+.wrong-item .exp{font-size:13.5px;color:var(--sub);line-height:1.65;background:rgba(127,127,127,.08);border-radius:10px;padding:8px 10px;}
+.sheet-ft{padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);display:flex;gap:10px;}
+.sheet-ft .btn{flex:1;}
+.perfect{text-align:center;color:var(--sub);font-size:14px;padding:22px 10px 26px;}
+.perfect .big{font-size:40px;margin-bottom:6px;}
+.tip{font-size:12.5px;color:var(--sub);margin:12px 2px 0;line-height:1.7;}
+.rst{font-size:12px;font-weight:650;color:var(--sub);background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:3px 10px;cursor:pointer;font-family:inherit;}
+.frow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;}
+.frow .fn{flex:0 0 92px;font-weight:650;}
+.fbar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden;}
+.fbar i{display:block;height:100%;background:var(--brand);border-radius:99px;}
+.frow .fv{flex:0 0 auto;font-weight:700;font-size:13px;}
+.sharebtn{padding:6px 12px;font-size:12.5px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:650;cursor:pointer;}
+.fshare{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 2px 12px;}
+.ffootnote{font-size:12px;color:var(--sub);margin:10px 2px 8px;font-weight:650;}
+.fwrong{font-size:13px;line-height:1.8;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;}
+.fwrong div{word-break:break-word;}
+
+
+/* ===== 答案解析（可折叠） ===== */
+.ansbox{margin-top:14px;}
+.ansbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:14px;font-weight:650;cursor:pointer;text-align:left;transition:border-color .15s,color .15s;}
+.ansbtn:hover{border-color:var(--brand);}
+.ansbtn[aria-expanded="true"]{border-color:var(--brand);color:var(--brand);background:var(--brand-soft);}
+.ansbtn .ansarrow{flex:0 0 auto;font-size:12px;color:var(--sub);transition:transform .15s;}
+.ansbtn[aria-expanded="true"] .ansarrow{transform:rotate(180deg);color:var(--brand);}
+.ansbody{display:none;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 13px;font-size:13.5px;line-height:1.65;}
+.ansbody.show{display:block;}
+.ansrow{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;}
+.ansk{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:99px;padding:1px 9px;line-height:1.7;}
+.ansv{font-weight:700;word-break:break-word;font-family:ui-monospace,Consolas,"Courier New",monospace;}
+.ansopt{font-size:13.5px;color:var(--text);margin:-2px 0 8px;}
+.anslabel{font-size:12px;font-weight:700;color:var(--sub);margin:10px 0 4px;letter-spacing:.3px;}
+.anstext{color:var(--sub);font-size:13.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word;}
+.ansblankexp{color:var(--sub);font-size:12.5px;margin:-2px 0 8px;line-height:1.6;}
+.anspre{margin:0 0 4px;font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:13px;white-space:pre-wrap;word-break:break-word;line-height:1.6;background:rgba(127,127,127,.10);border-radius:8px;padding:8px 10px;}
+.anspre code{font-family:inherit;background:rgba(127,127,127,.16);border-radius:4px;padding:0 3px;}
+
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="top">
+    <div class="top-row">
+      <div>
+        <div class="title">C语言刷题（4）</div>
+        <div class="sub">第四套 · 题库随机组卷（程序设计为最新4题） · 37题</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <span class="badge" id="modeBadge">题库原题</span>
+        <button class="rst" id="resetAll" title="清空本套作答记录">重置</button>
+      </div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="navgrid" id="navgrid"></div>
+  </div>
+
+  <div class="card" id="card">
+    <div class="qmeta"><span class="qno" id="qno">第 1 题</span><span id="qtag">单选题</span></div>
+    <div class="stem" id="stem"></div>
+    <div class="code" id="code" style="display:none"></div>
+    <div class="opts" id="opts"></div>
+    <div class="blanks" id="blanks"></div>
+    <textarea class="codearea" id="codearea" style="display:none" placeholder="在这里写你的答案 / 改正后的代码"></textarea>
+    <div class="refcard" id="refcard"></div>
+    <div class="fb" id="fb"></div>
+
+    <div class="ansbox">
+      <button class="ansbtn" id="ansToggle" type="button" aria-expanded="false" aria-controls="ansBody">
+        <span id="ansToggleText">查看答案解析</span>
+        <span class="ansarrow" aria-hidden="true">▾</span>
+      </button>
+      <div class="ansbody" id="ansBody"></div>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" id="prev">上一题</button>
+      <button class="btn primary" id="next">下一题</button>
+    </div>
+  </div>
+
+  <div class="tip">提示：点上方题号可直接跳转。每道题下方可点「查看答案解析」展开/收起答案与解析。选择/填空/程序填空提交后自动判分；程序改错、程序设计提交后对照参考答案自评。五个题型全部完成后会自动弹出总分与成绩单，可一键清零重新刷。</div>
+</div>
+
+<div class="subbar">
+  <div class="subbar-in">
+    <div class="info"><b id="doneInfo">已答 0 / 15</b><br><span id="gradeInfo">做完点右侧按钮统一批改</span></div>
+    <button id="submitBtn">提交批改</button>
+  </div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="sheet">
+    <div class="sheet-hd">
+      <div class="score"><span class="num" id="scoreNum">0</span><span class="txt" id="scoreTxt">/ 15 分</span><span class="rate" id="scoreRate"></span></div>
+      <div class="breakdown" id="breakdown"></div>
+    </div>
+    <div class="sheet-bd" id="sheetBd"></div>
+    <div class="sheet-ft">
+      <button class="btn" id="retryWrong">只练错题</button>
+      <button class="btn primary" id="closeRes">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="fmask">
+  <div class="sheet">
+    <div class="sheet-hd">
+      <div class="score"><span class="num" id="fNum">0</span><span class="txt" id="fTxt">/ 37 分</span><span class="rate" id="fRate"></span></div>
+      <div class="breakdown" id="fMeta"></div>
+    </div>
+    <div class="sheet-bd" id="fBd"></div>
+    <div class="sheet-ft">
+      <button class="btn" id="fRestart">重新开始（清零）</button>
+      <button class="btn primary" id="fClose">继续查看</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SETS = [{"title": "C语言刷题（4）", "sub": "第四套 · 题库随机组卷（程序设计为最新4题） · 37题", "sections": [{"id": "s4_choice", "label": "一、选择题 15题", "type": "choice", "questions": [{"id": 1, "stem": "为了避免在嵌套的条件语句 if-else 中产生二义性，C 语言规定：else 子句总是与（　）配对。", "opts": ["缩排位置相同的 if", "其之前最近的 if", "其之后最近的 if", "同一行上的 if"], "ans": "B", "exp": "else 与它前面最近的、还没配对的 if 配对，和缩进无关。"}, {"id": 2, "stem": "若有以下程序：\nmain()\n{\n  int k=2,i=2,m;\n  m=(k+=i*=k);\n  printf(\"%d,%d\\n\",m,i);\n}\n执行后的输出结果是（　）。", "opts": ["8,6", "8,3", "6,4"], "note": "（原卷 D 选项照片未拍全，按 A/B/C 作答）", "ans": "C", "exp": "赋值运算符右结合：先算 i*=k，i=2*2=4；再算 k+=i，k=2+4=6；m=k=6。所以输出 6,4。"}, {"id": 3, "stem": "若有说明 int a[3][4]; 则a数组元素的非法引用是(　)。", "opts": ["a[0][2*1]", "a[1][3]", "a[4-2][0]", "a[0][4]"], "ans": "D", "exp": "行下标 0~2，列下标 0~3。A 的 2*1=2 合法；B 行 1 列 3 合法；C 的 4-2=2 合法；D 的列下标 4 超过最大列下标 3，越界非法。"}, {"id": 4, "stem": "一个C语言程序是由(　)。", "opts": ["一个主程序和若干子程序组成", "函数组成", "若干过程组成", "若干子程序组成"], "ans": "B", "exp": "C 程序的基本组成单位是函数：至少一个 main 主函数，也可以有若干其他函数。注意 A、D 说的是“子程序”，不是 C 的说法；C 的“过程”是 Pascal 等语言的概念。"}, {"id": 5, "stem": "相同结构体类型的变量之间，可以（　）。", "opts": ["相加", "赋值", "比较大小", "地址相同"], "ans": "B", "exp": "同类型结构体变量可整体赋值（a=b），会逐个成员复制。不能直接相加或比较大小。"}, {"id": 6, "stem": "C语言规定：在一个源程序中，main函数的位置（　）。", "opts": ["必须在程序的开头", "必须在系统调用的库函数的后面", "可以在程序的任意位置", "必须在程序的最后"], "ans": "C", "exp": "main 函数的位置任意，程序总是从 main 开始执行。"}, {"id": 7, "stem": "下列数组说明中，正确的是（　）。", "opts": ["int array[][4];", "int array[][];", "int array[][][5];", "int array[3][];"], "ans": "A", "exp": "定义二维数组可以省略「行」下标，但「列」下标不能省略。B 两维都没给、C 是三维且前两维缺失、D 省略了列，全错；A 给出列数 4，正确。"}, {"id": 8, "stem": "在设计程序时，应采纳的原则之一是（　）。", "opts": ["不限制 goto 语句的使用", "减少或取消注解行", "程序越短越好", "程序结构应有助于读者理解"], "ans": "D", "exp": "好程序的第一标准是可读性。goto 会破坏结构，应尽量少用；注释帮助理解，不该取消；程序不是越短越好，清晰比短更重要。"}, {"id": 9, "stem": "fscanf函数的正确调用形式是(　)。", "opts": ["fscanf(文件指针,格式字符串,输入列表)", "fscanf(格式字符串,输入列表,文件指针)", "fscanf(格式字符串,文件指针,输入列表)", "fscanf(文件指针,格式字符串,输出列表)"], "ans": "A", "exp": "fscanf 从文件读数据，是输入函数，形式：fscanf(文件指针, 格式控制字符串, 输入地址列表)，与 scanf 相比只多了一个文件指针放在最前面。D 说“输出列表”错误（输出用 fprintf）。"}, {"id": 10, "stem": "int a[10]; 给数组 a 的所有元素分别赋值为 1、2、3、……的语句是（　）。", "opts": ["for(i=1;i<11;i++) a[i]=i;", "for(i=1;i<11;i++) a[i-1]=i;", "for(i=1;i<11;i++) a[i+1]=i;", "for(i=1;i<11;i++) a[0]=1;"], "ans": "B", "exp": "下标从 0 开始，10 个元素是 a[0]~a[9]。A、C 越界，D 只写 a[0]。B 把 1~10 依次存进 a[0]~a[9]。"}, {"id": 11, "stem": "若 x=2,y=3 则 x||y 的结果是（　）。", "opts": ["0", "1", "2", "3"], "ans": "B", "exp": "x、y 都非 0，逻辑或的结果为 1。逻辑运算的结果只有 0 或 1。"}, {"id": 12, "stem": "C语言中，定义结构体的保留字是(　)。", "opts": ["union", "struct", "enum", "typedef"], "ans": "B", "exp": "struct 定义结构体；union 定义共用体（联合体）；enum 定义枚举类型；typedef 给类型起别名。"}, {"id": 13, "stem": "如果需要打开一个已经存在的非空文件\"FILE\"进行修改，正确的打开语句是（　）。", "opts": ["fp=fopen(\"FILE\",\"r\");", "fp=fopen(\"FILE\",\"ab+\");", "fp=fopen(\"FILE\",\"w+\");", "fp=fopen(\"FILE\",\"r+\");"], "ans": "D", "exp": "要修改已有文件且保留原内容：r+ 可读可写且文件必须存在。w+ 会清空原文件；r 只能读；ab+ 是追加读。"}, {"id": 14, "stem": "以下程序的输出结果是（　）。", "code": "main()\n{float x=3.6;\n int i;\n i=(int)x;\n printf(\"x=%f,i=%d\\n\",x,i);\n}", "opts": ["x=3.600000,i=4", "x=3,i=3", "x=3.600000,i=3", "x=3 i=3.600000"], "ans": "C", "exp": "(int)x 把 3.6 的小数部分直接截断得到 3 赋给 i（不是四舍五入）；x 本身没变，仍是 3.6。%f 默认输出 6 位小数，所以是 x=3.600000,i=3。"}, {"id": 15, "stem": "对 for(表达式1;;表达式3) 可理解为（　）。", "opts": ["for(表达式1;0;表达式3)", "for(表达式1;1;表达式3)", "for(表达式1; 表达式1;表达式3)", "for(表达式1; 表达式3;表达式3)"], "ans": "B", "exp": "for 的第二个表达式是循环条件，省略时等价于恒为真（写 1）。for(;;) 与 for(;1;) 都是死循环。"}]}, {"id": "s4_fill", "label": "二、填空题 10题", "type": "fill", "questions": [{"id": 1, "stem": "已知 i=5.6; 写出语句 a=(int)i; 执行后变量 i 的值是【1】。", "blanks": [{"accept": ["5.6"], "exp": "强制转换不改变原变量"}], "exp": "(int)i 只把 i 的值取出转成 5 赋给 a，i 本身仍是 5.6。"}, {"id": 2, "stem": "用来定义指针变量的是运算符 *，用来建立指针变量与变量之间联系（取地址）的是运算符【1】。", "blanks": [{"accept": ["&"], "exp": "&a 取 a 的地址"}], "exp": "& 是取地址运算符：int *p = &a; 让 p 指向 a。"}, {"id": 3, "stem": "当a=1,b=2,c=3时，执行以下程序段后b=【1】。", "code": "if (a>c) b=a;\na=c;\nc=b;", "blanks": [{"accept": ["2"], "exp": "a>c 即 1>3 为假，b 不变仍为 2"}], "exp": "判断 a>c：1>3 为假，if 后面的 b=a 不执行，b 仍为 2。之后 a=c（a 变 3）、c=b（c 变 2），都不改变 b，所以 b=2。"}, {"id": 4, "stem": "实参对形参的数据传送是单向的，即只能把实参的值传送给【1】。", "blanks": [{"accept": ["形参", "形式参数"], "exp": "实参→形参，单向传递"}], "exp": "函数调用时，实参的值单向复制给形参；形参在函数内怎么改，都不会回传给实参（值传递）。"}, {"id": 5, "stem": "按内存排列顺序，数组char a[2]中的所有元素是a[1]和【1】。", "blanks": [{"accept": ["a[0]"], "exp": "两个元素是 a[0] 和 a[1]，题干已给 a[1]，另一个是 a[0]"}], "exp": "char a[2] 有两个元素：a[0] 和 a[1]。按内存排列 a[0] 在前、a[1] 在后；题干已写出 a[1]，空里填 a[0]。"}, {"id": 6, "stem": "一个C语言编写的程序是从【1】开始执行的。", "blanks": [{"accept": ["主函数", "main函数", "main()函数", "Main函数"], "exp": "即 main 函数"}], "exp": "C 程序从 main 函数（主函数）开始执行。"}, {"id": 7, "stem": "结构化程序所规定的3种基本控制结构是顺序结构、【1】和循环结构。", "blanks": [{"accept": ["选择结构"], "exp": "三种基本结构：顺序、选择、循环"}], "exp": "三种基本控制结构：顺序结构、选择结构、循环结构。"}, {"id": 8, "stem": "以下程序的输出结果为【1】。", "code": "#include \"stdio.h\"\nmain()\n{int a;\n for(a=0;a<10;a++);\n printf(\"%d\",a);\n}", "blanks": [{"accept": ["10"], "exp": "for 后分号是空循环体，循环结束 a=10"}], "exp": "for(a=0;a<10;a++); 后面有分号，循环体为空，循环结束时 a=10，printf 输出 10。"}, {"id": 9, "stem": "一个C语言程序的开发过程包括：编辑、【1】、连接和运行4步。", "blanks": [{"accept": ["编译"], "exp": "编辑→编译→连接→运行"}], "exp": "编辑（写源程序）→ 编译（查语法、生成目标文件）→ 连接（生成可执行文件）→ 运行。"}, {"id": 10, "stem": "调用 fopen 函数打开一文本文件，在\"使用方式\"这一项中，为追加而打开需填入【1】。", "blanks": [{"accept": ["a", "\"a\""], "exp": "追加：\"a\"（文件不存在会新建）"}], "exp": "追加写入用 \"a\"（只写、追加，文件不存在则新建）；若既要追加又可读用 \"a+\"。"}]}, {"id": "s4_progfill", "label": "三、程序填空 4题", "type": "fill", "questions": [{"id": 1, "title": "判断能否构成三角形", "stem": "功能：判断 a、b、c 能否构成三角形。若能，输出 YES，否则输出 NO。", "code": "#include <stdio.h>\nvoid main()\n{\n    float a,b,c;\n    printf(\"请输入三角形的三边长:\");\n    scanf(\"%f%f%f\", &a,&b,&c );\n    /**********SPACE**********/\n    if( 【1】 && a+c>b && b+c>a)\n        printf(\"YES\");\n    /**********SPACE**********/\n    【2】\n        printf(\"NO\");\n}", "blanks": [{"accept": ["a+b>c"], "exp": "任意两边之和大于第三边"}, {"accept": ["else"], "exp": "if 不成立时执行 else 分支"}], "exp": "构成三角形：a+b>c 且 a+c>b 且 b+c>a，用 && 连接。if 成立输出 YES，否则（else）输出 NO。if 后不能加分号。"}, {"id": 2, "title": "二维数组按行倒序输出", "stem": "题目：以下程序段输出 2 行 3 列数组 a 各元素的值。要求先输出第二行元素，再输出第一行，且输出每行元素后要求换行。请填空。", "code": "#include <stdio.h>\nvoid main()\n{\n    int m,n,i,j;\n    int a[2][3];\n\n    for (m=1;m>=0;m--) {\n        for(n=0;n<3;n++)\n            scanf(\"%d\",&a[m][n]);\n    }\n/**********SPACE**********/\n    for ( 【1】 ) {\n        for(j=0;j<3;j++)\n            printf(\"%d\",a[i][j]);\n/**********SPACE**********/\n        【2】 ;\n    }\n}", "blanks": [{"accept": ["i=1;i>=0;i--"], "exp": "行下标从 1 递减到 0"}, {"accept": ["printf(\"\\n\")", "puts(\"\")", "putchar('\\n')"], "exp": "每行输出完换行"}], "exp": "行下标是 0 和 1，要先第二行再第一行，外层循环必须让 i 从 1 递减到 0。内层输出一整行后 printf(\"\\n\") 换行。"}, {"id": 3, "title": "输出三个数中的最小值", "stem": "题目：以下程序的功能是：输出 a、b、c 三个变量中的最小值。", "code": "#include <stdio.h>\nmain()\n{\n    int a,b,c,t1,t2;\n    /**********SPACE**********/\n    scanf(\"%d%d%d\", &a,&b, 【1】 );\n    t1=a<b? a:b;\n    /**********SPACE**********/\n    t2=c<t1? 【2】 ;\n    printf(\"%d\\n\",t2);\n}", "blanks": [{"accept": ["&c"], "exp": "scanf 需要变量的地址，c 前要加 &"}, {"accept": ["c:t1"], "exp": "c<t1 成立取 c，否则取 t1"}], "exp": "scanf 要传地址：&c。t1 是 a、b 中的较小值；再用条件运算符求 t2：若 c<t1 取 c，否则取 t1，即最小值。"}, {"id": 4, "title": "进制转换与求余", "stem": "功能：从键盘输入一个整型数，输出该数所对应的八进制数和十六进制数，再输出该数除以5的余数。", "code": "#include<stdio.h>\nint main()\n{\n    int num, yushu;\n    /***********SPACE***********/\n    scanf(\"%d\", 【1】);\n    /***********SPACE***********/\n    yushu= 【2】 ;\n    /***********SPACE***********/\n    printf(\"该数对应的八进制数是:【3】\\n\", num);\n    /***********SPACE***********/\n    printf(\"该数对应的十六进制数是:【4】\\n\", num);\n    /***********SPACE***********/\n    printf(\"该数除以5的余数:%d\\n\", 【5】);\n    return 0;\n}", "blanks": [{"accept": ["&num"], "exp": "scanf 要变量的地址：&num"}, {"accept": ["num%5"], "exp": "除以5的余数：num%5"}, {"accept": ["%o"], "exp": "八进制格式符 %o"}, {"accept": ["%x", "%X"], "exp": "十六进制格式符 %x（或 %X 输出大写）"}, {"accept": ["yushu"], "exp": "输出前面算好的余数 yushu"}], "exp": "① scanf 的变量前必须加 &；② 求余用 %：num%5；③ 八进制用 %o，十六进制用 %x/%X；④ 最后输出余数变量 yushu。注意本题 5 个空，每个空都要填对。"}]}, {"id": "s4_fix", "label": "四、程序改错 4题", "type": "fix", "questions": [{"id": 1, "title": "提取偶数位构成新数", "stem": "题目：下列给定程序中，函数 fun 的功能是：将长整型数 s 中偶数位上的数，依次取出构成一个新数放在 t 中（高位仍在高位，低位仍在低位）。例如：当 s 中的数为 87653142 时，t 中的数为 8642。", "code": "#include <stdio.h>\nlong fun (long s, long *t)\n{\n    int d;\n    long sl=1;\n    *t = 0;\n    while ( s > 0)\n    {\n        d = s%10;\n/**********FOUND**********/\n        if (d%2=0)\n        {\n            *t=d*sl+ *t;\n            sl *= 10;\n        }\n/**********FOUND**********/\n        s \\= 10;\n    }\n}\nmain()\n{\n    long s,t;\n    printf(\"\\nPlease enter s:\");\n    scanf(\"%ld\", &s);\n    fun(s, &t);\n    printf(\"The result is: %ld\\n\", t);\n}", "ref": "错误 1：`if (d%2=0)` → `if (d%2==0)`\n错误 2：`s \\= 10;` → `s /= 10;`", "exp": "① 判断相等用 ==，一个 = 是赋值，d%2=0 会直接编译错误；② 除号是正斜杠 /，反斜杠 \\ 是转义符，`s /= 10;` 也可写成 `s = s/10;`。每取出一个偶数位，sl 乘 10 往前挪一位，就能把取出的数字按原顺序拼起来。"}, {"id": 2, "title": "红白黑球组合计数", "stem": "功能：从 3 个红球、5 个白球、6 个黑球中任意取出 8 个作为一组输出。要求：可以没有黑球，但必须有红球和白球。函数返回组合数。", "code": "#include <stdio.h>\nint fun()\n{\n    int i,j,k,sum=0;\n    printf(\"\\nThe result :\\n\\n \");\n/**********FOUND**********/\n    for(i=0;i<=3;i++)\n    {\n        for (j=1;j<=5;j++)\n        {\n            k=8-i-j;\n/**********FOUND**********/\n            if(k>=1&&k<=6)\n            {\n                sum=sum+1;\n                printf(\"red:%4d white:%4d black:%4d\\n \",i,j,k);\n            }\n        }\n    }\n    return sum;\n}\nvoid main()\n{\n    int sum;\n    sum=fun();\n    printf(\"sum=%4d\\n\\n \",sum);\n}", "ref": "错误 1：`for(i=0;i<=3;i++)` → `for(i=1;i<=3;i++)`\n错误 2：`if(k>=1&&k<=6)` → `if(k>=0&&k<=6)`", "exp": "① 题目要求「必须有红球」，红球数 i 至少为 1，所以从 i=1 开始；② 「可以没有黑球」表示黑球数 k 可以为 0，所以下限是 k>=0。改完组合数 sum=15。"}, {"id": 3, "title": "学生档案存入文件并显示", "stem": "功能：将若干学生的档案存放在一个文件中，并显示其内容。", "code": "#include <stdio.h>\nstruct student\n{\n    int num;\n    char name[10];\n    int age;\n};\nstruct student stu[3]={{001,\"Li Mei\",18},\n                       {002,\"Ji Hua\",19},\n                       {003,\"Sun Hao\",18}};\n#include <stdio.h>\nvoid main()\n{\n    /***********FOUND***********/\n    struct student p;\n    /***********FOUND***********/\n    cfile fp;\n    int i;\n    if((fp=fopen(\"stu_list\",\"wb\"))==NULL)\n    {\n        printf(\"cannot open file\\n\");\n        return;\n    }\n    /***********FOUND***********/\n    for(*p=stu;p<stu+3;p++)\n        fwrite(p,sizeof(struct student),1,fp);\n    fclose(fp);\n    fp=fopen(\"stu_list\",\"rb\");\n    printf(\"  No.   Name         age\\n\");\n    for(i=1;i<=3;i++)\n    {\n        fread(p,sizeof(struct student),1,fp);\n        /***********FOUND***********/\n        scanf(\"%4d %-10s %4d\\n\",*p.num,p->name,(*p).age);\n    }\n    fclose(fp);\n}", "ref": "错误 1：`struct student p;` → `struct student *p;`\n错误 2：`cfile fp;` → `FILE *fp;`\n错误 3：`for(*p=stu;p<stu+3;p++)` → `for(p=stu;p<stu+3;p++)`\n错误 4：`scanf(\"%4d %-10s %4d\\n\",*p.num,p->name,(*p).age);` → `printf(\"%4d %-10s %4d\\n\",p->num,p->name,(*p).age);`", "exp": "① fwrite/fread 需要指针，p 应定义为 struct student *p；② 文件指针类型是 FILE（大写），写 cfile 不对，正确的是 FILE *fp;；③ 让 p 指向数组首元素写 p=stu，*p 是结构体本身不能当前左值；④ 读出数据后要显示应调用 printf，且指针访问成员用 p->num 或 (*p).num，原句 *p.num 的写法也不对。"}, {"id": 4, "title": "取出偶数位构成新数", "stem": "题目：下列给定程序中函数fun的功能是：将长整型数中各位上为偶数的数依次取出，构成一个新数放在t中。高位仍在高位，低位仍在低位。例如：当s中的数为87653142时，t中的数：8642。", "code": "#include <stdio.h>\nvoid fun (long s, long *t)\n{\n    int d;\n    long sl=1;\n    *t = 0;\n    while ( s > 0)\n    {\n        d = s%10;\n/***********FOUND***********/\n        if (d%2=0)\n        {\n            *t=d* sl+ *t;\n            sl *= 10;\n        }\n/***********FOUND***********/\n        s \\= 10;\n    }\n}\nmain()\n{\n    long s, t;\n    printf(\"\\nPlease enter s:\");\n    scanf(\"%ld\", &s);\n    fun(s, &t);\n    printf(\"The result is: %ld\\n\", t);\n}", "ref": "错误 1：`if (d%2=0)` → `if (d%2==0)`\n错误 2：`s \\= 10;` → `s /= 10;`", "exp": "① 判断相等要用关系运算符 ==，单个 = 是赋值；② 取 s 的下一位要除以 10，除号是 /，写成 \\ 是非法字符。"}]}, {"id": "s4_design", "label": "五、程序设计 4题", "type": "design", "questions": [{"id": 1, "title": "分段函数（多分支 if）", "stem": "题目：编写程序，输入 x 的值，计算 y 的值并输出。使用多支路的 if 语句实现以下函数关系：\n    当 x<1 时，y=x；\n    当 1≤x<10 时，y=2x+1；\n    当 x≥10 时，y=3x+10。", "code": "#include <stdio.h>\nmain()\n{\n    int x,y;\n    printf(\"input a number: \");\n/**********Program**********/\n\n/********** End **********/\n    printf(\"x=%d,y=%d\\n\",x,y);\n}", "ref": "scanf(\"%d\", &x);\nif (x < 1)\n    y = x;\nelse if (x < 10)\n    y = 2*x + 1;\nelse\n    y = 3*x + 10;", "exp": "多分支 if：先判 x<1；不成立再判 x<10（此时已隐含 x≥1）；否则就是 x≥10。注意 scanf 里要写 &x，条件里的 1≤x<10 必须拆成 x>=1 && x<10，不能连写。"}, {"id": 2, "title": "求 n 的 k 次方（不用 pow）", "stem": "题目：从键盘输入n和k的值，求n的k次方的值p并输出（要求不调用库函数pow()）。\n要求：循环控制变量使用i。", "code": "#include <stdio.h>\nvoid main()\n{\n/**********Program**********/\n\n/********** End **********/\n}", "ref": "int n, k, i;\nlong p = 1;\nscanf(\"%d%d\", &n, &k);\nfor(i = 1; i <= k; i++)\n    p = p * n;\nprintf(\"%ld\\n\", p);", "exp": "p 初值必须为 1（累乘的初值，不能是 0）；循环 k 次，每次 p = p * n，相当于连乘 k 个 n。循环变量按要求用 i；n、k 用 scanf 读入，别忘了 &。"}, {"id": 3, "title": "输出 m~n 之间的完数", "stem": "题目：输入一个正整数 repeat (0<repeat<10)，做 repeat 次下列运算：\n输入两个正整数 m 和 n (1<=m,n<=1000)，输出 m 到 n 之间的所有完数，完数就是因子和与它本身相等的数。\n要求定义并调用函数 factorsum(number)，它的功能是返回 number 的因子和，函数形参 number 的类型是整型，函数类型是整型。例如，factorsum(12) 的返回值是 16(1+2+3+4+6)。\n输入输出示例（括号内是说明）：\n输入：\n2        (repeat=2)\n20 500   (m=20 n=500)\n1 100    (m=1 n=100)\n输出：\n28 496   (20到500之间的完数有：28,496)\n1 6 28   (1到100之间的完数有：1,6,28)", "code": "#include <stdio.h>\nvoid main( )\n{\n    int i, m, n;\n    int repeat, ri;\n    int factorsum(int number);\n\n    scanf(\"%d\", &repeat);\n    for(ri = 1; ri <= repeat; ri++){\n        scanf(\"%d%d\", &m, &n);\n\n        for(i = m; i <= n; i++)\n            if(factorsum(i) == i)\n                printf(\"%d \", i);\n        printf(\"\\n\");\n    }\n}\nint factorsum(int number)\n{\n/**********Program**********/\n\n/********** End **********/\n}", "ref": "int i, s = 0;\nif(number == 1) return 1;      /* 平台样例把 1 也算作完数 */\nfor(i = 1; i < number; i++)\n    if(number % i == 0)\n        s = s + i;\nreturn s;", "exp": "因子和：把 1 到 number-1 中能整除 number 的数全部加起来，注意循环条件是 i<number，不能把 number 自己加进去（否则 factorsum(12) 会变成 28 而不是 16）。另外平台样例把 1 也列为完数（1 到 100 输出 1 6 28），而按“因子和等于本身”严格算 factorsum(1)=0，所以参考代码对 number==1 特判返回 1；考试按平台样例为准。"}, {"id": 4, "title": "求二维数组最大值", "stem": "题目：请编写函数 fun，其功能是：找出二维数组 a 中的最大值，并将最大值返回给主函数。", "code": "#include <stdio.h>\nint fun(int x[3][4])\n{\n/**********Program**********/\n\n/********** End **********/\n}\nint main()\n{\n    int a[3][4]={10,8,100,-50,80,234,213,909,-203,101,88,-12}, max;\n    max=fun(a);\n    printf(\"%d\\n\", max);\n    return 0;\n}", "ref": "int i, j, max = x[0][0];\nfor (i = 0; i < 3; i++)\n    for (j = 0; j < 4; j++)\n        if (x[i][j] > max)\n            max = x[i][j];\nreturn max;", "exp": "先把 x[0][0] 当作最大值，再用双重循环逐个比较，遇到更大的就更新，最后 return max。运行输出 909。"}]}]}];
+const STORE_PREFIX = "cquiz4";
+
+let setIdx = 0;
+let secIdx = 0;
+let S = {};
+const START_KEY = STORE_PREFIX + "_start";
+const FD_KEY = STORE_PREFIX + "_fd";
+try{ if(!localStorage.getItem(START_KEY)) localStorage.setItem(START_KEY, String(Date.now())); }catch(e){}
+function finalDismissed(){ try{ return localStorage.getItem(FD_KEY) === "1"; }catch(e){ return false; } }
+function setFinalDismissed(v){ try{ if(v) localStorage.setItem(FD_KEY,"1"); else localStorage.removeItem(FD_KEY); }catch(e){} }
+
+function loadSec(set, sec){
+  const def = {answers:{}, graded:false, results:{}, pool: sec.questions.map(q=>q.id), idx:0, wrongMode:false};
+  try{
+    const saved = JSON.parse(localStorage.getItem(STORE_PREFIX + "_" + sec.id)||"null");
+    if(saved && saved.answers) return Object.assign(def, saved);
+  }catch(e){}
+  return def;
+}
+SETS.forEach(set => set.sections.forEach(sec => { S[sec.id] = loadSec(set, sec); }));
+
+const $ = id => document.getElementById(id);
+const setObj = () => SETS[setIdx];
+const sec = () => setObj().sections[secIdx];
+const st = () => S[sec().id];
+const isOpen = s => s.type === "fix" || s.type === "design";
+const curQ = () => sec().questions.find(q => q.id === st().pool[st().idx]);
+const esc = s => String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const norm = s => String(s||"").replace(/\s+/g,"").replace(/[“”"]/g,'"').replace(/[‘’]/g,"'").replace(/（/g,"(").replace(/）/g,")").replace(/；/g,";").replace(/，/g,",");
+
+function saveSec(){
+  try{ localStorage.setItem(STORE_PREFIX + "_" + sec().id, JSON.stringify(st())); }catch(e){}
+}
+
+/* ============ 渲染 ============ */
+function renderTabs(){
+  const el = $("tabs"); el.innerHTML = "";
+  setObj().sections.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "tab" + (i === secIdx ? " on" : "");
+    b.textContent = s.label;
+    b.onclick = () => { secIdx = i; const t = st(); if(t.idx >= t.pool.length) t.idx = 0; renderAll(); window.scrollTo({top:0}); };
+    el.appendChild(b);
+  });
+}
+
+function renderChoice(q){
+  const optsEl = $("opts"); optsEl.innerHTML = "";
+  const picked = st().answers[q.id];
+  const res = st().results[q.id];
+  q.opts.forEach((text, i) => {
+    const letter = "ABCD"[i];
+    const b = document.createElement("button");
+    b.className = "opt";
+    if(picked === letter) b.classList.add("sel");
+    if(st().graded && res !== undefined){
+      if(letter === q.ans) b.classList.add("right");
+      if(picked === letter && res === false) b.classList.add("wrong");
+    }
+    b.innerHTML = '<span class="k">' + letter + '</span><span>' + text + '</span>';
+    b.onclick = () => {
+      if(st().graded) return;
+      st().answers[q.id] = letter;
+      saveSec();
+      renderAll();
+      if(st().idx < st().pool.length - 1){
+        setTimeout(() => { st().idx++; renderAll(); window.scrollTo({top:0, behavior:"smooth"}); }, 160);
+      }
+    };
+    optsEl.appendChild(b);
+  });
+
+  const fb = $("fb");
+  fb.className = "fb";
+  if(st().graded && res !== undefined){
+    fb.classList.add("show", res ? "ok" : "bad");
+    fb.innerHTML = res
+      ? "<b>✅ 回答正确（答案 " + q.ans + "）</b>" + esc(q.exp)
+      : "<b>❌ 你选了 " + (picked || "未选") + "，正确答案是 " + q.ans + "</b>" + esc(q.exp);
+  }
+  fb.style.display = (st().graded && res !== undefined) ? "block" : "none";
+}
+
+function renderFill(q){
+  const wrap = $("blanks"); wrap.innerHTML = "";
+  const ans = Array.isArray(st().answers[q.id]) ? st().answers[q.id].slice() : [];
+  const res = st().results[q.id];
+
+  q.blanks.forEach((bl, bi) => {
+    const row = document.createElement("div");
+    row.className = "blank-row";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.autocapitalize = "off";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.placeholder = q.blanks.length > 1 ? ("填第 " + (bi+1) + " 空（只写空位处的内容）") : "在这里填答案";
+    input.value = ans[bi] || "";
+    input.readOnly = st().graded;
+    input.oninput = () => {
+      if(st().graded) return;
+      const arr = Array.isArray(st().answers[q.id]) ? st().answers[q.id].slice() : [];
+      arr[bi] = input.value;
+      st().answers[q.id] = arr;
+      saveSec();
+      refreshChrome();
+    };
+    row.innerHTML = '<div class="lb"><span>' + (q.blanks.length > 1 ? ('空 ' + (bi+1) + ' · 对应代码里的【' + (bi+1) + '】') : '你的答案') + '</span></div>';
+    row.appendChild(input);
+
+    if(st().graded){
+      const ok = bl.accept.some(a => norm(a) === norm(ans[bi])) && norm(ans[bi]) !== "";
+      row.classList.add(ok ? "ok" : "bad");
+      const jd = document.createElement("div");
+      jd.className = "judge";
+      jd.innerHTML = (ok ? "✅ 正确" : "❌ 不对") +
+        '<span class="ref">参考答案：' + esc(bl.accept[0]) + '</span>' +
+        '<span class="exp">' + esc(bl.exp) + '</span>';
+      row.appendChild(jd);
+    }
+    wrap.appendChild(row);
+  });
+
+  const fb = $("fb");
+  fb.className = "fb";
+  if(st().graded && res !== undefined){
+    fb.classList.add("show", res ? "ok" : "bad");
+    fb.innerHTML = (res ? "<b>✅ 这题全对</b>" : "<b>❌ 这题有错，看上面每空的红字提示</b>") + esc(q.exp);
+  }
+  fb.style.display = (st().graded && res !== undefined) ? "block" : "none";
+}
+
+function renderOpen(q){
+  const ta = $("codearea");
+  ta.value = st().answers[q.id] || "";
+  ta.readOnly = st().graded;
+  ta.oninput = () => { if(st().graded) return; st().answers[q.id] = ta.value; saveSec(); refreshChrome(); };
+
+  const rc = $("refcard");
+  rc.innerHTML = "";
+  if(st().graded){
+    rc.classList.add("show");
+    const self = st().results[q.id];
+    rc.innerHTML = '<h4>参考答案</h4><pre>' + esc(q.ref || "") + '</pre><div class="rexp">' + esc(q.exp) + '</div>' +
+      '<div class="selfrow"><span class="sl">对照参考答案，你写对了吗？</span>' +
+      '<button class="selfbtn' + (self === true ? " on1" : "") + '" id="selfY">✓ 我答对了</button>' +
+      '<button class="selfbtn' + (self === false ? " on0" : "") + '" id="selfN">✗ 没答对</button></div>';
+    rc.querySelector("#selfY").onclick = () => { st().results[q.id] = true; setFinalDismissed(false); saveSec(); renderAll(); maybeFinal(); };
+    rc.querySelector("#selfN").onclick = () => { st().results[q.id] = false; setFinalDismissed(false); saveSec(); renderAll(); maybeFinal(); };
+  } else {
+    rc.classList.remove("show");
+  }
+  $("fb").style.display = "none";
+}
+
+function refreshChrome(){
+  const s = sec(), t = st();
+  const nav = $("navgrid"); nav.innerHTML = "";
+  t.pool.forEach((id, i) => {
+    const b = document.createElement("button");
+    b.className = "dot";
+    b.textContent = id;
+    const a = t.answers[id];
+    const done = isOpen(s) ? !!(a && String(a).trim()) : (Array.isArray(a) ? a.some(x => norm(x) !== "") : !!a);
+    if(t.idx === i) b.classList.add("cur");
+    if(done) b.classList.add("done");
+    if(t.graded && t.results[id] !== undefined) b.classList.add(t.results[id] ? "ok" : "bad");
+    b.onclick = () => { t.idx = i; renderAll(); window.scrollTo({top:0, behavior:"smooth"}); };
+    nav.appendChild(b);
+  });
+
+  let doneCount = 0;
+  t.pool.forEach(id => {
+    const a = t.answers[id];
+    const q = s.questions.find(x => x.id === id);
+    if(isOpen(s)){ if(a && String(a).trim()) doneCount++; }
+    else if(Array.isArray(a)){ if(a.length >= (q.blanks||[]).length && a.every(x => norm(x) !== "")) doneCount++; }
+    else if(a) doneCount++;
+  });
+  $("doneInfo").textContent = "已答 " + doneCount + " / " + t.pool.length;
+  $("gradeInfo").textContent = t.wrongMode ? "错题重练：只含做错的题" : (t.graded ? (s.type === "fix" || s.type === "design" ? "已显示参考答案，请自评" : "已批改，可点题号看解析") : (isOpen(s) ? "写完点右侧按钮看参考答案" : "做完点右侧按钮统一批改"));
+  const pe = $("prog"); if(pe) pe.textContent = t.wrongMode ? s.label + " · 错题重练" : setObj().title + " · " + s.label;
+  $("modeBadge").textContent = t.wrongMode ? "错题重练" : (s.type === "choice" ? "题库原题" : (s.type === "fill" && secIdx === 1 ? "填空题" : (s.type === "fill" ? "程序填空" : (s.type === "fix" ? "程序改错" : "程序设计"))));
+  $("submitBtn").disabled = (!t.graded) && (doneCount < t.pool.length);
+  $("submitBtn").textContent = t.graded ? "查看成绩" : "提交批改";
+}
+
+function renderAll(){
+  renderTabs();
+  const s = sec(), t = st();
+  if(t.idx >= t.pool.length) t.idx = 0;
+  const q = curQ();
+  if(!q) return;
+  $("qno").textContent = s.type === "choice" ? ("第 " + q.id + " 题") :
+                          (s.type === "fill" && secIdx === 2 ? ("程序填空 " + q.id) :
+                          (s.type === "fill" ? ("填空 " + q.id) : ((s.type === "fix" ? "改错 " : "设计 ") + q.id)));
+  $("qtag").textContent = s.type === "choice" ? "单选题" : (q.title || "填空题");
+  $("stem").textContent = q.stem;
+  const codeEl = $("code");
+  if(q.code){ codeEl.style.display = "block"; codeEl.textContent = q.code; } else { codeEl.style.display = "none"; }
+  const oldNote = $("card").querySelector(".qnote");
+  if(oldNote) oldNote.remove();
+  if(q.note){
+    const n = document.createElement("div");
+    n.className = "qnote";
+    n.style.cssText = "font-size:12px;color:var(--sub);margin:-6px 0 12px;";
+    n.textContent = q.note;
+    $("stem").after(n);
+  }
+
+  $("opts").style.display = s.type === "choice" ? "flex" : "none";
+  $("blanks").style.display = s.type === "fill" ? "flex" : "none";
+  $("codearea").style.display = isOpen(s) ? "block" : "none";
+  if(s.type === "choice") renderChoice(q);
+  else if(s.type === "fill") renderFill(q);
+  else renderOpen(q);
+  renderAnsPanel(q, s);
+
+  $("prev").disabled = t.idx === 0;
+  $("next").disabled = t.idx === t.pool.length - 1;
+  $("next").textContent = t.idx === t.pool.length - 1 ? "已是最后一题" : "下一题";
+  refreshChrome();
+}
+
+
+/* ============ 答案解析（可折叠） ============ */
+let ansKey = null, ansOpen = false;
+function escWithCode(s){
+  return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+function ansPanelHtml(q, s){
+  let h = "";
+  if(s.type === "choice"){
+    const idx = "ABCD".indexOf(q.ans);
+    h += '<div class="ansrow"><span class="ansk">答案</span><span class="ansv">' + esc(q.ans || "?") + '</span></div>';
+    if(idx >= 0 && q.opts && q.opts[idx] !== undefined){
+      h += '<div class="ansopt">' + "ABCD"[idx] + ". " + esc(q.opts[idx]) + '</div>';
+    }
+    if(q.exp) h += '<div class="anslabel">解析</div><div class="anstext">' + escWithCode(q.exp) + '</div>';
+  } else if(s.type === "fill"){
+    (q.blanks || []).forEach((bl, bi) => {
+      const acc = (bl.accept || []).map(x => String(x));
+      h += '<div class="ansrow"><span class="ansk">空 ' + (bi + 1) + '</span><span class="ansv">' + esc(acc.join(" / ")) + '</span></div>';
+      if(bl.exp) h += '<div class="ansblankexp">' + escWithCode(bl.exp) + '</div>';
+    });
+    if(q.exp) h += '<div class="anslabel">解析</div><div class="anstext">' + escWithCode(q.exp) + '</div>';
+  } else {
+    h += '<div class="anslabel">参考答案</div><pre class="anspre">' + escWithCode(q.ref || "") + '</pre>';
+    if(q.exp) h += '<div class="anslabel">解析</div><div class="anstext">' + escWithCode(q.exp) + '</div>';
+  }
+  return h;
+}
+function renderAnsPanel(q, s){
+  const key = s.id + ":" + q.id;
+  if(ansKey !== key){ ansKey = key; ansOpen = false; }
+  const btn = $("ansToggle"), bd = $("ansBody");
+  btn.setAttribute("aria-expanded", ansOpen ? "true" : "false");
+  $("ansToggleText").textContent = ansOpen ? "收起答案解析" : "查看答案解析";
+  bd.innerHTML = ansPanelHtml(q, s);
+  bd.classList.toggle("show", ansOpen);
+}
+
+/* ============ 批改 ============ */
+function grade(){
+  const s = sec(), t = st();
+  setFinalDismissed(false);
+  t.pool.forEach(id => {
+    const q = s.questions.find(x => x.id === id);
+    if(isOpen(s)) return;   // 开放题由自评决定
+    let ok;
+    if(s.type === "choice"){ ok = t.answers[id] === q.ans; }
+    else {
+      const a = Array.isArray(t.answers[id]) ? t.answers[id] : [];
+      ok = q.blanks.every((bl, bi) => norm(a[bi]) !== "" && bl.accept.some(x => norm(x) === norm(a[bi])));
+    }
+    t.results[id] = ok;
+  });
+  t.graded = true;
+  saveSec();
+  renderAll();
+  showResult();
+}
+
+function showResult(){
+  const s = sec(), t = st();
+  const open = isOpen(s);
+  const total = t.pool.length;
+  let right = 0, autoTotal = 0, selfTotal = 0, selfRight = 0;
+  t.pool.forEach(id => {
+    if(open){ selfTotal++; if(t.results[id] === true) selfRight++; }
+    else { autoTotal++; if(t.results[id] === true) right++; }
+  });
+  if(open){ right = selfRight; }
+  const rate = Math.round(total ? right / total * 100 : 0);
+  $("scoreNum").textContent = right;
+  $("scoreTxt").textContent = "/ " + total + " 题";
+  $("scoreRate").textContent = "正确率 " + rate + "%";
+  $("scoreRate").style.color = rate >= 80 ? "var(--ok)" : (rate >= 60 ? "#d97706" : "var(--bad)");
+  $("breakdown").textContent = open ? ("开放题自评：答对 " + selfRight + " / " + selfTotal + " 题（请在题目里点✓/✗自评）")
+                                    : "本题组自动批改完成";
+
+  const bd = $("sheetBd");
+  bd.innerHTML = "";
+  if(open){
+    bd.innerHTML = '<div class="perfect"><div class="big">📝</div>程序改错 / 程序设计 没有自动对错，<br>请回到每道题里对照参考答案，点「✓ 我答对了 / ✗ 没答对」自评。</div>';
+    $("retryWrong").style.display = "none";
+    $("mask").classList.add("show");
+    return;
+  }
+  const wrongs = t.pool.filter(id => t.results[id] === false);
+  if(wrongs.length === 0){
+    bd.innerHTML = '<div class="perfect"><div class="big">🎉</div>全部答对，这组稳了！<br>可以关闭回去看解析，或切到下一个题型。</div>';
+    $("retryWrong").style.display = "none";
+  } else {
+    $("retryWrong").style.display = "";
+    $("retryWrong").textContent = "只练错题（" + wrongs.length + "）";
+    wrongs.forEach(id => {
+      const q = s.questions.find(x => x.id === id);
+      const div = document.createElement("div");
+      div.className = "wrong-item";
+      let ansline = "";
+      if(s.type === "choice"){
+        ansline = '<span class="tag b">你选 ' + (t.answers[id] || "未选") + '</span><span class="tag g">正确 ' + q.ans + '</span>';
+      } else {
+        const a = Array.isArray(t.answers[id]) ? t.answers[id] : [];
+        ansline = q.blanks.map((bl, bi) =>
+          '<div style="margin-top:3px;"><span class="tag b">空' + (bi+1) + ' 你填 ' + (a[bi] || "空") + '</span><span class="tag g">正确 ' + esc(bl.accept[0]) + '</span></div>'
+        ).join("");
+      }
+      div.innerHTML = '<div class="wt">第 ' + id + ' 题　' + esc(q.title || q.stem) + '</div>' +
+        '<div class="ansline">' + ansline + '</div>' +
+        '<div class="exp">' + esc(q.exp) + '</div>';
+      bd.appendChild(div);
+    });
+  }
+  $("mask").classList.add("show");
+}
+
+
+/* ============ 整套结算 ============ */
+function allDone(){
+  return setObj().sections.every(s => {
+    const t = S[s.id];
+    return t.graded && s.questions.every(q => t.results[q.id] !== undefined);
+  });
+}
+function elapsedMs(){
+  let st = Date.now();
+  try{ st = Number(localStorage.getItem(START_KEY)) || Date.now(); }catch(e){}
+  return Math.max(0, Date.now() - st);
+}
+function fmtTime(ms){
+  let sec = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), ss = sec % 60;
+  const p = n => String(n).padStart(2, "0");
+  return h ? (h + ":" + p(m) + ":" + p(ss)) : (p(m) + ":" + p(ss));
+}
+function finalStats(){
+  const set = setObj();
+  let total = 0, right = 0, unrated = 0;
+  const rows = [], wrongs = [];
+  set.sections.forEach(s => {
+    const t = S[s.id];
+    let sr = 0;
+    s.questions.forEach(q => {
+      total++;
+      const r = t.results[q.id];
+      if(r === true){ right++; sr++; }
+      else { if(r === undefined) unrated++; wrongs.push({sec:s, q:q, rated:r !== undefined}); }
+    });
+    rows.push({label:s.label, right:sr, total:s.questions.length});
+  });
+  return {total:total, right:right, unrated:unrated, rows:rows, wrongs:wrongs};
+}
+function shareText(){
+  const st = finalStats();
+  const rate = Math.round(st.total ? st.right / st.total * 100 : 0);
+  let txt = setObj().title + " 成绩单\n总分 " + st.right + " / " + st.total + " 分（正确率 " + rate + "%）\n用时 " + fmtTime(elapsedMs()) + "\n";
+  st.rows.forEach(r => { txt += r.label.replace(/\s*\d+题$/, "") + "：" + r.right + "/" + r.total + "\n"; });
+  if(st.wrongs.length){ txt += "错题：" + st.wrongs.map(w => "第" + w.q.id + "题").join("、") + "\n"; }
+  return txt;
+}
+function copyText(txt, btn){
+  const done = () => { const old = btn.textContent; btn.textContent = "已复制 ✓"; setTimeout(() => { btn.textContent = old; }, 1600); };
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.left = "-9999px";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ alert("复制失败，请直接截图成绩单"); }
+    document.body.removeChild(ta);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(done).catch(fallback);
+  } else fallback();
+}
+function showFinal(){
+  const st = finalStats();
+  const rate = Math.round(st.total ? st.right / st.total * 100 : 0);
+  $("fNum").textContent = st.right;
+  $("fTxt").textContent = "/ " + st.total + " 分";
+  $("fRate").textContent = "正确率 " + rate + "%";
+  $("fRate").style.color = rate >= 80 ? "var(--ok)" : (rate >= 60 ? "#d97706" : "var(--bad)");
+  $("fMeta").textContent = "用时 " + fmtTime(elapsedMs()) + " · 每题 1 分" + (st.unrated ? (" · 还有 " + st.unrated + " 道开放题未自评（按未得分计）") : "");
+
+  const bd = $("fBd"); bd.innerHTML = "";
+  st.rows.forEach(r => {
+    const d = document.createElement("div"); d.className = "frow";
+    const p = r.total ? Math.round(r.right / r.total * 100) : 0;
+    const col = p >= 80 ? "var(--ok)" : (p >= 60 ? "#d97706" : "var(--bad)");
+    d.innerHTML = '<span class="fn">' + esc(r.label.replace(/\s*\d+题$/, "")) + '</span>' +
+      '<span class="fbar"><i style="width:' + p + '%;background:' + col + '"></i></span>' +
+      '<span class="fv">' + r.right + ' / ' + r.total + '</span>';
+    bd.appendChild(d);
+  });
+  const sh = document.createElement("div"); sh.className = "fshare";
+  sh.innerHTML = '<span class="ffootnote" style="margin:0;">成绩单可复制发给同学 / 老师</span>';
+  const sb = document.createElement("button"); sb.className = "sharebtn"; sb.textContent = "复制成绩单";
+  sb.onclick = () => copyText(shareText(), sb);
+  sh.appendChild(sb); bd.appendChild(sh);
+
+  if(st.wrongs.length){
+    const h = document.createElement("div"); h.className = "ffootnote";
+    h.textContent = "错题 / 未得分题（" + st.wrongs.length + " 道，点题号回去看）";
+    bd.appendChild(h);
+    const box = document.createElement("div"); box.className = "fwrong";
+    st.wrongs.forEach(w => {
+      const line = document.createElement("div");
+      line.style.cursor = "pointer";
+      const stem = String(w.q.stem || "").replace(/\s+/g, " ").slice(0, 40);
+      const name = w.sec.label.replace(/^[一二三四五]、\s*/, "").replace(/\s*\d+题$/, "");
+      line.textContent = "· " + name + " 第 " + w.q.id + " 题　" + (w.q.title || stem) + (w.rated === false ? "（未自评）" : "");
+      line.onclick = () => {
+        const si = setObj().sections.indexOf(w.sec);
+        if(si < 0) return;
+        secIdx = si;
+        const t = S[w.sec.id];
+        let pi = t.pool.indexOf(w.q.id);
+        if(pi < 0){ t.pool = w.sec.questions.map(x => x.id); t.wrongMode = false; pi = t.pool.indexOf(w.q.id); }
+        if(pi >= 0) t.idx = pi;
+        $("fmask").classList.remove("show");
+        setFinalDismissed(true);
+        renderAll();
+        window.scrollTo({top:0, behavior:"smooth"});
+      };
+      box.appendChild(line);
+    });
+    bd.appendChild(box);
+  } else {
+    const p = document.createElement("div"); p.className = "perfect";
+    p.innerHTML = '<div class="big">🏆</div>整套全对，太强了！';
+    bd.appendChild(p);
+  }
+  bd.scrollTop = 0;
+  $("fmask").classList.add("show");
+}
+function maybeFinal(){
+  if(allDone() && !finalDismissed()){ setTimeout(showFinal, 80); return true; }
+  return false;
+}
+function resetAll(ask){
+  if(ask !== false && !confirm("确定清空本套所有作答记录，从第 1 题重新开始刷吗？")) return;
+  try{
+    Object.keys(localStorage).forEach(k => { if(k.indexOf(STORE_PREFIX) === 0) localStorage.removeItem(k); });
+  }catch(e){}
+  try{ localStorage.setItem(START_KEY, String(Date.now())); }catch(e){}
+  S = {};
+  SETS.forEach(set => set.sections.forEach(sc => { S[sc.id] = loadSec(set, sc); }));
+  setIdx = 0; secIdx = 0;
+  ansKey = null; ansOpen = false;
+  $("fmask").classList.remove("show");
+  $("mask").classList.remove("show");
+  renderAll();
+  window.scrollTo({top:0});
+}
+
+/* ============ 事件 ============ */
+$("prev").onclick = () => { if(st().idx > 0){ st().idx--; renderAll(); window.scrollTo({top:0, behavior:"smooth"}); } };
+$("next").onclick = () => { if(st().idx < st().pool.length - 1){ st().idx++; renderAll(); window.scrollTo({top:0, behavior:"smooth"}); } };
+$("ansToggle").onclick = () => { ansOpen = !ansOpen; renderAnsPanel(curQ(), sec()); };
+$("submitBtn").onclick = () => { if(st().graded) showResult(); else grade(); };
+$("closeRes").onclick = () => { $("mask").classList.remove("show"); maybeFinal(); };
+$("resetAll").onclick = () => resetAll(true);
+$("fClose").onclick = () => { $("fmask").classList.remove("show"); setFinalDismissed(true); };
+$("fmask").onclick = e => { if(e.target === $("fmask")){ $("fmask").classList.remove("show"); setFinalDismissed(true); } };
+$("fRestart").onclick = () => resetAll(true);
+$("mask").onclick = e => { if(e.target === $("mask")) $("mask").classList.remove("show"); };
+$("retryWrong").onclick = () => {
+  const s = sec(), t = st();
+  if(isOpen(s)) return;
+  const wrongs = t.pool.filter(id => t.results[id] === false);
+  if(wrongs.length === 0) return;
+  t.wrongMode = true;
+  t.pool = wrongs;
+  t.idx = 0;
+  t.graded = false;
+  wrongs.forEach(id => { delete t.answers[id]; delete t.results[id]; });
+  $("mask").classList.remove("show");
+  saveSec();
+  renderAll();
+  window.scrollTo({top:0, behavior:"smooth"});
+};
+
+renderAll();
+if(allDone() && !finalDismissed()) setTimeout(showFinal, 250);
+</script>
+</body>
+</html>
